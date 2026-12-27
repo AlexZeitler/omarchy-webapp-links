@@ -17,6 +17,12 @@ In a web app window, for links to the **same host** as the current page:
 The new window uses the same Chrome profile. Links to other hosts and ordinary
 browser windows are not affected.
 
+## Limitations
+
+- Middle click still opens a full browser window.
+- Only the exact host counts as the same. A link from `github.com` to
+  `gist.github.com` opens in the browser.
+
 ## Requirements
 
 - Omarchy with Hyprland
