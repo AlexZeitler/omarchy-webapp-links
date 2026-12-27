@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Omarchy Web App Links",
+  "description": "Opens same-host links from a web app window in another web app window instead of a browser tab.",
+  "version": "0.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArwosCTYmLmvjDOe/wVcawsk2EuvbKcVklAEVF3KYtRsRGSt/mKZ2Jy2JBUqvQD9E/xg9YQl4lholquYHbBUzNrIw+/zIP1UVxt9AOrYb8QlmeS+rPVDVFn3eWcPAiwfySSA9wnLc67ZRPG7zbzkgdEzVl8nPeUPd9k8Uv5XXVtkVYzIrGb3OCwLHukFakCet0YGCZjmYt3T2XbWJTNQKcdlViD2GB0+5BXEomW7cua0IEen9rBn3XgTKcPgiWUZlt8kTgnv2ShVhW6qoCG/+aON6lOslRQMyguuAx4WzbsEugRDjE8f8WXmLK3dEMLiEghh1gaoOtA5+yElSgK3rTwIDAQAB",
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

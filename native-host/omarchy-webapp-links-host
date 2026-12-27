@@ -1,0 +1,49 @@
+#!/bin/bash
+
+# Native messaging host: opens a URL as an Omarchy web app, in the Chrome
+# profile of the web app window that has the focus.
+
+set -uo pipefail
+
+export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
+export PATH="$OMARCHY_PATH/bin:/usr/local/bin:/usr/bin:$PATH"
+
+# Chrome expects the length of the message as 32 bit little endian, then JSON.
+reply() {
+  local json=$1 length=${#1}
+  printf "$(printf '\\x%02x\\x%02x\\x00\\x00' $((length & 255)) $((length >> 8)))"
+  printf '%s' "$json"
+}
+
+fail() {
+  reply "{\"opened\":false,\"error\":\"$1\"}"
+  exit 0
+}
+
+read_url() {
+  local length
+  length=$(head -c4 | od -An -v -tu4 --endian=little | tr -d ' ')
+  [[ -n $length ]] && (( length > 0 && length <= 65536 )) || return 1
+  head -c "$length" | jq -er '.url | strings'
+}
+
+# An extension cannot see which profile directory it runs in. The window class
+# of a web app ends with it: chrome-github.com__-Default, or -Profile_2 for the
+# directory "Profile 2".
+focused_profile() {
+  local class
+  class=$(hyprctl activewindow -j | jq -r '.class // empty') || return 1
+  [[ $class =~ ^chrome-.+-(Default|Profile_[0-9]+)$ ]] || return 1
+  printf '%s' "${BASH_REMATCH[1]/_/ }"
+}
+
+url=$(read_url) || fail "invalid message"
+[[ $url =~ ^https?://[^[:space:][:cntrl:]]+$ ]] || fail "unsupported URL"
+profile=$(focused_profile) || fail "no web app window has the focus"
+command -v omarchy-launch-webapp >/dev/null || fail "omarchy-launch-webapp not found"
+
+# Detached, because Chrome ends this host as soon as it has the reply.
+setsid omarchy-launch-webapp "$url" "--profile-directory=$profile" \
+  </dev/null >/dev/null 2>&1 &
+
+reply '{"opened":true}'
